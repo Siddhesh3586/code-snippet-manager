@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnippetVault — Code Snippet Manager | Code jo kaam aaya, woh sambhal ke</title>
+<meta name="description" content="SnippetVault is a private, mobile-first code snippet manager: save reusable JavaScript, Python, SQL, CSS and more with tags, search, favourites, one-tap copy and export. Data stays in your browser.">
+<meta property="og:title" content="SnippetVault — Code Snippet Manager">
+<meta property="og:description" content="Code jo kaam aaya, woh sambhal ke. Save, search and copy your best snippets in one tap.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317130e'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' font-weight='700' fill='%23e8a33d' text-anchor='middle'%3E%7B;%7D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="SnippetVault home"><span class="brand-mark" aria-hidden="true">{;}</span><span>Snippet<em>Vault</em></span></a>
+  <div class="top-actions">
+    <button class="ghost-btn" id="exportBtn" type="button">Export JSON</button>
+    <button class="primary-btn" id="newBtn" type="button">+ Naya snippet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="eyebrow">Developer ki personal code tijori</p>
+    <h1>Code jo kaam aaya,<br><span>woh sambhal ke.</span></h1>
+    <p class="hero-sub">Har project mein wahi debounce, wahi SQL query, wahi CSS trick dobara likhte ho? Yahan save karo, tag lagao, aur agle baar ek tap mein copy karke chipka do. Koi login nahi — sab kuch sirf tumhare browser mein.</p>
+    <div class="hero-cta">
+      <button class="primary-btn big" id="heroNewBtn" type="button">Apna pehla snippet save karo</button>
+      <button class="ghost-btn big" id="surpriseBtn" type="button">🎲 Ek random snippet dikhao</button>
+    </div>
+    <div class="stats" role="list" aria-label="Vault statistics">
+      <div class="stat" role="listitem"><b data-count id="statTotal">0</b><span>snippets saved</span></div>
+      <div class="stat" role="listitem"><b data-count id="statLangs">0</b><span>languages</span></div>
+      <div class="stat" role="listitem"><b data-count id="statFavs">0</b><span>favourites</span></div>
+      <div class="stat" role="listitem"><b data-count id="statLines">0</b><span>lines of code</span></div>
+    </div>
+    <p class="sample-note" id="sampleNote">📌 Neeche 8 sample snippets dikh rahe hain taaki app samajh aaye. Jaise hi tum apna pehla snippet save karoge, samples hat jayenge aur vault sirf tumhara hoga.</p>
+  </section>
+
+  <section class="toolbar reveal" aria-label="Search and filters">
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="searchInput" type="search" placeholder="Search karo — title, code, tag…  (Ctrl + K)" autocomplete="off" aria-label="Search snippets">
+    </label>
+    <div class="toolbar-row">
+      <div class="chips" id="langChips" role="group" aria-label="Filter by language"></div>
+      <div class="toolbar-tools">
+        <button class="chip toggle" id="favToggle" type="button" aria-pressed="false">★ Sirf favourites</button>
+        <label class="sort-label">Sort
+          <select id="sortSelect" aria-label="Sort snippets">
+            <option value="recent">Sabse naye pehle</option>
+            <option value="title">Naam A–Z</option>
+            <option value="copies">Sabse zyada copy hue</option>
+            <option value="lines">Sabse lambe pehle</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="showing" id="showing" aria-live="polite"></p>
+  </section>
+
+  <section class="workspace reveal">
+    <div class="list-col">
+      <div class="snippet-list" id="snippetList"></div>
+      <div class="empty" id="emptyState" hidden>
+        <div class="empty-art" aria-hidden="true">{ }</div>
+        <h2>Yahan kuch nahi mila</h2>
+        <p>Search ya filter badal ke dekho — ya phir yehi sahi time hai ek naya snippet save karne ka.</p>
+        <button class="primary-btn" id="emptyNewBtn" type="button">+ Naya snippet</button>
+      </div>
+    </div>
+
+    <article class="detail" id="detail" aria-live="polite"></article>
+  </section>
+
+  <section class="insights reveal" aria-label="Vault insights">
+    <h2>Vault ki jhalak</h2>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h3>Language mix</h3>
+        <div id="langBars"></div>
+      </div>
+      <div class="insight-card">
+        <h3>Tags jo sabse zyada kaam aate hain</h3>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+      <div class="insight-card">
+        <h3>Copy champion</h3>
+        <p class="champion" id="champion">Abhi tak koi snippet copy nahi hua. Ek copy karo, yahan champion dikhega.</p>
+        <div class="insight-actions">
+          <button class="ghost-btn" id="copySummaryBtn" type="button">Vault summary copy karo</button>
+          <button class="ghost-btn" id="restoreBtn" type="button">Samples wapas lao</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>SnippetVault</strong> — built by Siddhesh Mahadik. Tumhara code tumhare browser ke localStorage mein rehta hai; koi server, koi tracking, koi login nahi.</p>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">Naya snippet</h2>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="Band karo">✕</button>
+    </div>
+    <form id="snippetForm" novalidate>
+      <label>Title *
+        <input id="fTitle" type="text" maxlength="80" placeholder="e.g. Debounce function" required>
+      </label>
+      <div class="form-row">
+        <label>Language
+          <select id="fLang">
+            <option>JavaScript</option><option>TypeScript</option><option>Python</option>
+            <option>SQL</option><option>HTML</option><option>CSS</option><option>Java</option>
+            <option>Bash</option><option>Git</option><option>Other</option>
+          </select>
+        </label>
+        <label>Tags (comma se alag karo)
+          <input id="fTags" type="text" maxlength="120" placeholder="utils, performance">
+        </label>
+      </div>
+      <label>Ek line mein — ye kab kaam aata hai?
+        <input id="fNote" type="text" maxlength="140" placeholder="Search input ko slow network pe shaant rakhne ke liye">
+      </label>
+      <label>Code *
+        <textarea id="fCode" rows="9" spellcheck="false" placeholder="Apna code yahan paste karo…" required></textarea>
+      </label>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button class="ghost-btn" id="modalCancel" type="button">Cancel</button>
+        <button class="primary-btn" type="submit" id="saveBtn">Vault mein save karo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toastText"></span>
+  <button id="toastAction" type="button" hidden>Undo</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
