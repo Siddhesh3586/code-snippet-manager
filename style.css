@@ -151,6 +151,7 @@ select,input[type="text"],textarea{font:inherit}
 
 footer{border-top:1px solid var(--line); padding:26px clamp(16px,4vw,40px) 40px; text-align:center; color:var(--muted); font-size:14px}
 
+.modal-backdrop[hidden]{display:none}
 .modal-backdrop{position:fixed; inset:0; z-index:60; background:rgba(23,19,14,.55); backdrop-filter:blur(4px);
   display:flex; align-items:flex-end; justify-content:center; padding:0}
 .modal{background:#fdf8ec; width:min(680px,100%); max-height:92vh; overflow:auto;
@@ -169,6 +170,7 @@ footer{border-top:1px solid var(--line); padding:26px clamp(16px,4vw,40px) 40px;
 .form-error{background:rgba(198,90,46,.12); color:#8f3a16; border-radius:10px; padding:10px 13px; font-weight:600; font-size:14px}
 .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px}
 
+.toast[hidden]{display:none}
 .toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:80;
   background:var(--ink); color:#fdf6e9; border-radius:999px; padding:12px 20px; font-weight:600;
   display:flex; gap:16px; align-items:center; box-shadow:var(--shadow); max-width:92vw;

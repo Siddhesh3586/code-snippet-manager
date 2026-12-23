@@ -81,18 +81,21 @@ function fmtDate(ts) {
 }
 function uid() { return "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-var KEYWORDS = /\b(const|let|var|function|return|if|else|for|while|new|await|async|try|catch|finally|throw|class|import|from|export|def|print|with|as|in|of|SELECT|FROM|WHERE|JOIN|ON|GROUP|BY|ORDER|DESC|ASC|LIMIT|INSERT|UPDATE|DELETE|CREATE|TABLE|public|static|void|int|display|flex|grid)\b/g;
+var TOKEN_RE = /(\/\/.*$|#.*$|--.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(\d+(?:\.\d+)?)\b|\b(const|let|var|function|return|if|else|for|while|new|await|async|try|catch|finally|throw|class|import|from|export|def|print|with|as|in|of|SELECT|FROM|WHERE|JOIN|ON|GROUP|BY|ORDER|DESC|ASC|LIMIT|INSERT|UPDATE|DELETE|CREATE|TABLE|public|static|void|int|display|flex|grid)\b/g;
 function highlight(code) {
-  /* tokenise line by line: comments, strings, numbers, keywords */
+  /* single-pass tokeniser on the RAW code, escaping each piece as we go —
+     never run regexes over already-generated HTML (that mangles span tags) */
   return code.split("\n").map(function (line, i) {
-    var html = esc(line);
-    html = html.replace(/(\/\/.*$|#.*$|--.*$)/, '<span class="tok-com">$1</span>');
-    if (html.indexOf("tok-com") === -1) {
-      html = html
-        .replace(/(&#39;[^&]*?&#39;|&quot;[^&]*?&quot;|`[^`]*?`)/g, '<span class="tok-str">$1</span>')
-        .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>')
-        .replace(KEYWORDS, '<span class="tok-kw">$1</span>');
+    var html = "", last = 0, m;
+    TOKEN_RE.lastIndex = 0;
+    while ((m = TOKEN_RE.exec(line)) !== null) {
+      html += esc(line.slice(last, m.index));
+      var cls = m[1] ? "tok-com" : m[2] ? "tok-str" : m[3] ? "tok-num" : "tok-kw";
+      html += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = m.index + m[0].length;
+      if (m[1]) break; /* comment runs to end of line */
     }
+    html += esc(line.slice(last));
     return '<div class="code-line"><span class="line-no">' + (i + 1) +
       '</span><code>' + (html || " ") + "</code></div>";
   }).join("");
